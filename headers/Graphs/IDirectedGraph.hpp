@@ -10,10 +10,10 @@ public:
     /* Получение предшественников вершины */
     virtual DynamicArray<T> GetPredecessors(const T& vertex) const = 0;
 
-    /* Кол-во Входящих вершин */
+    /* Кол-во Входящих дуг */
     virtual int GetInDegree(const T& vertex) const = 0;
 
-    /* Кол-во ВЫходящих вершин */
+    /* Кол-во ВЫходящих дуг */
     virtual int GetOutDegree(const T& vertex) const = 0;
 };
 

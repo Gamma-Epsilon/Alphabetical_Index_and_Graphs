@@ -5,6 +5,14 @@
 #include "../Iterators/Iterator.hpp"
 #include "../Pointers/UniquePtr.hpp"
 
+
+template <class T>
+struct Edge {
+    T from;
+    T to;
+};
+
+
 template <class T> 
 class IGraph {
 public: 
@@ -23,8 +31,9 @@ public:
     /* Получение всех соседей */
     virtual DynamicArray<T> GetNeighbors(const T& vertex) const = 0;
 
-    /* Итератор по всем вершинам */
-    virtual UniquePtr<Iterator<T>> GetVertexIterator() const = 0;
+    /* Итераторы */
+    virtual UniquePtr<Iterator<T>> GetVertexIterator()     const = 0;
+    virtual UniquePtr<Iterator<Edge<T>>> GetEdgeIterator() const = 0;
 };
 
 
