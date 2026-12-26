@@ -17,7 +17,7 @@ private:
 public: 
     HashIterator(const DynamicArray<LinkedList<KeyValue<K, V>>>& source);
 
-    bool HasNext() const override;
+    bool  HasNext() const override;
     const KeyValue<K, V>& Next() override; 
 
 };

@@ -4,6 +4,7 @@
 #include "../../headers/Dictionary/TreeDictionary.hpp"
 #include "../../headers/Trees/IBinaryTree.hpp"
 #include "../../headers/Exceptions.hpp"
+#include "../../headers/Iterators/DictionaryKeyIterator.hpp"
 
 /* Получение значения с возможностью изменения */
 template <class K, class V, class Tree>
@@ -51,6 +52,12 @@ void TreeDictionary<K, V, Tree>::Remove(const K& key) {
 template <class K, class V, class Tree>
 UniquePtr<Iterator<KeyValue<K, V>>> TreeDictionary<K, V, Tree>::GetIterator() const {
     return data.GetIterator(TraversalOrder::LeftRootRight);
+}
+
+/* Получение итератора по ключам словаря на дереве */
+template <class K, class V, class Tree>
+UniquePtr<Iterator<K>> TreeDictionary<K, V, Tree>::GetKeyIterator() const {
+    return UniquePtr<Iterator<K>>(new DictionaryKeyIterator<K, V>(GetIterator()));
 }
 
 #endif /* TREE_DICTIONARY_TPP */

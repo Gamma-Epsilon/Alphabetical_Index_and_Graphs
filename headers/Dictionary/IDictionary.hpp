@@ -10,8 +10,9 @@ class IDictionary {
 public:
     virtual ~IDictionary() = default; 
 
-    /* Итератор */
+    /* Итераторы (ключ-значение и просто ключ)*/
     virtual UniquePtr<Iterator<KeyValue<K, V>>> GetIterator() const = 0; 
+    virtual UniquePtr<Iterator<K>> GetKeyIterator()           const = 0;
 
     /* Операции */
     virtual V&       Get(const K& key) = 0;

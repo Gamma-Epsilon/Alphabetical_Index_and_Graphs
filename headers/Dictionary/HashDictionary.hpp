@@ -32,8 +32,9 @@ public:
     /* Удаление объекта */
     ~HashDictionary() = default; 
 
-    /* Итератор */
+    /* Итераторы */
     UniquePtr<Iterator<KeyValue<K, V>>> GetIterator() const override;
+    UniquePtr<Iterator<K>> GetKeyIterator()           const override;
 
     /* Операции */
     V& Get(const K& key) override;

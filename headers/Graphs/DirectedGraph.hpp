@@ -55,8 +55,8 @@ public:
     int GetOutDegree(const T& vertex) const override;
 
     /* Итераторы */
-    UniquePtr<Iterator<T>> GetVertexIterator() const override;
-    UniquePtr<Iterator<T>> GetEdgeIterator()   const override; 
+    UniquePtr<Iterator<T>> GetVertexIterator()     const override;
+    UniquePtr<Iterator<Edge<T>>> GetEdgeIterator() const override; 
     
 };
 

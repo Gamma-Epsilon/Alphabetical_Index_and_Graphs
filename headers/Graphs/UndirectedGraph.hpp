@@ -38,7 +38,7 @@ public:
 
     /* Наличие вершины и ребра */
     bool ContainsVertex(const T& vertex)          const override; 
-    bool ContainsEdge(cosnt T& from, const T& to) const override;
+    bool ContainsEdge(const T& from, const T& to) const override;
     
     /* Получение соседей вершин */
     DynamicArray<T> GetNeighbors(const T& vertex) const override; 

@@ -21,8 +21,9 @@ public:
     TreeDictionary(TreeDictionary&& other) = default;
     TreeDictionary& operator=(TreeDictionary&& other) = default;
 
-    /* Итератор */
+    /* Итераторы */
     UniquePtr<Iterator<KeyValue<K, V>>> GetIterator() const override;
+    UniquePtr<Iterator<K>> GetKeyIterator()           const override;
 
     /* Операции */
     V& Get(const K& key) override;
