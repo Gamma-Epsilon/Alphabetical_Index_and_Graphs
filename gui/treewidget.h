@@ -17,7 +17,7 @@ class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
-class TreeGraphicsView;
+class StructureGraphicsView;
 
 class TreeWidget : public QWidget {
 public:
@@ -39,7 +39,7 @@ private:
     void showTree();
     void showTraversal();
     void clearTraversal();
-    void drawTree(TreeGraphicsView& target, const DynamicArray<DisplayNode>& nodes, const QString& highlighted = {});
+    void drawTree(StructureGraphicsView& target, const DynamicArray<DisplayNode>& nodes, const QString& highlighted = {});
     void placeNodes(const DynamicArray<DisplayNode>& nodes, int index, int depth,
                     int& column, double spacing, DynamicArray<QPointF>& positions);
     template <class Operation> void applyTreeInput(const QString& text, Operation operation, bool allowEmpty = false);
@@ -68,10 +68,10 @@ private:
     QLabel* status; // Результат ввода или сообщение об ошибке
     QString subtreeRoot; // Подсвеченный узел исходного дерева
     QLabel* originalTitle; // Заголовок левой панели
-    TreeGraphicsView* view; // Область отрисовки исходного дерева
+    StructureGraphicsView* view; // Область отрисовки исходного дерева
     QWidget* resultPanel; // Правая панель с результатом операции
     QLabel* resultTitle; // Заголовок результата
-    TreeGraphicsView* resultView; // Схема дерева в правой панели
+    StructureGraphicsView* resultView; // Схема дерева в правой панели
     QPlainTextEdit* resultText; // Итог свёртки или сообщение об отборе
     QGraphicsScene* traversalScene; // Элементы обхода со стрелками
     QGraphicsView* traversalView; // Результат обхода под деревом

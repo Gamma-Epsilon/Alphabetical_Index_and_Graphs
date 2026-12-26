@@ -37,6 +37,7 @@
 
 #include "mainwindow.h"
 #include "benchmarkchart.h"
+#include "graphwidget.h"
 #include "treewidget.h"
 #include "ui_mainwindow.h"
 
@@ -57,6 +58,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     ui->treesLayout->addWidget(new TreeWidget(ui->treesPage));
+    ui->graphsLayout->addWidget(new GraphWidget(ui->graphsPage));
     statusBar()->hide();
     connect(ui->screens, &QStackedWidget::currentChanged, this, [this]() {
         const QWidget* page = ui->screens->currentWidget();
@@ -67,8 +69,14 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->openIndexButton, &QPushButton::clicked, this, [this]() {
         ui->screens->setCurrentWidget(ui->indexPage);
     });
-    connect(ui->openTreesButton, &QPushButton::clicked, this, [this]() {
+    connect(ui->openGraphStructuresButton, &QPushButton::clicked, this, [this]() {
+        ui->screens->setCurrentWidget(ui->graphStructuresPage);
+    });
+    connect(ui->openBinaryTreesButton, &QPushButton::clicked, this, [this]() {
         ui->screens->setCurrentWidget(ui->treesPage);
+    });
+    connect(ui->openGraphsButton, &QPushButton::clicked, this, [this]() {
+        ui->screens->setCurrentWidget(ui->graphsPage);
     });
     connect(ui->openBenchmarksButton, &QPushButton::clicked, this, [this]() {
         const QWidget* page = ui->screens->currentWidget();
@@ -81,6 +89,10 @@ MainWindow::MainWindow(QWidget *parent)
         if(ui->screens->currentWidget() == ui->benchmarksPage) {
             const bool treeBenchmarks = ui->benchmarkPages->currentWidget() == ui->treeBenchmarksPage;
             ui->screens->setCurrentWidget(treeBenchmarks ? ui->treesPage : ui->indexPage);
+            return;
+        }
+        if(ui->screens->currentWidget() == ui->treesPage || ui->screens->currentWidget() == ui->graphsPage) {
+            ui->screens->setCurrentWidget(ui->graphStructuresPage);
             return;
         }
         ui->screens->setCurrentWidget(ui->startPage);

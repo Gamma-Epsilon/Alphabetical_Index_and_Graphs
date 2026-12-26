@@ -1,4 +1,5 @@
 #include "treewidget.h"
+#include "structuregraphics.h"
 #include "Trees/TreeMapWhereReduce.hpp"
 #include <QComboBox>
 #include <QFontMetrics>
@@ -12,43 +13,13 @@
 #include <QLineEdit>
 #include <QPainter>
 #include <QPlainTextEdit>
-#include <QPolygonF>
 #include <QPushButton>
-#include <QResizeEvent>
-#include <QScrollBar>
 #include <QVBoxLayout>
 #include <QVariant>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
-
-/* Масштабирует дерево по размеру его панели */
-class TreeGraphicsView : public QGraphicsView {
-public:
-    /* Создаёт белую область с отдельной сценой для дерева */
-    explicit TreeGraphicsView(QWidget* parent) : QGraphicsView(parent) {
-        setScene(new QGraphicsScene(this));
-        setRenderHint(QPainter::Antialiasing);
-        setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        setBackgroundBrush(Qt::white);
-    }
-
-    /* Вписывает дерево в панель без увеличения небольших деревьев */
-    void fitTree() {
-        resetTransform();
-        fitInView(sceneRect(), Qt::KeepAspectRatio);
-        if(transform().m11() > 1) resetTransform();
-    }
-
-protected:
-    /* Обновляет масштаб при изменении размера панели */
-    void resizeEvent(QResizeEvent* event) override {
-        QGraphicsView::resizeEvent(event);
-        fitTree();
-    }
-};
 
 /* Подписи сохраняют значения исходных типов */
 static QString treeValueText(int value) { return QString::number(value); }
@@ -163,7 +134,7 @@ TreeWidget::TreeWidget(QWidget* parent) : QWidget(parent) {
     QVBoxLayout* original = new QVBoxLayout;
     originalTitle = new QLabel(QStringLiteral("Исходное дерево"), this);
     original->addWidget(originalTitle);
-    view = new TreeGraphicsView(this);
+    view = new StructureGraphicsView(this);
     view->setObjectName(QStringLiteral("treeGraphicsView"));
     original->addWidget(view, 1);
     trees->addLayout(original, 1);
@@ -177,7 +148,7 @@ TreeWidget::TreeWidget(QWidget* parent) : QWidget(parent) {
     resultTitle->setTextFormat(Qt::PlainText);
     resultTitle->setWordWrap(true);
     resultLayout->addWidget(resultTitle);
-    resultView = new TreeGraphicsView(resultPanel);
+    resultView = new StructureGraphicsView(resultPanel);
     resultView->setObjectName(QStringLiteral("treeSubtreeGraphicsView"));
     resultLayout->addWidget(resultView, 1);
     resultText = new QPlainTextEdit(resultPanel);
@@ -525,35 +496,8 @@ void TreeWidget::drawTraversal() {
         : static_cast<TraversalOrder>(traversalType->currentData().toInt());
     UniquePtr<Iterator<T>> iterator = selected.GetIterator(order); // Существующий итератор дерева
     DynamicArray<QString> values; // Подписи в выбранном порядке обхода
-    const QFontMetrics metrics(font()); // Размеры подписей
-    double radius = 30; // Радиус окружностей
-    while(iterator->HasNext()) {
-        const QString value = treeValueText(iterator->Next()); // Подпись очередного элемента
-        values.Append(value);
-        radius = qMax(radius, (metrics.horizontalAdvance(value) + 20) / 2.0);
-    }
-    traversalScene->clear();
-    if(values.GetLength() == 0) traversalScene->addSimpleText(QStringLiteral("Дерево пустое"));
-    for(int i = 0; i < values.GetLength(); ++i) {
-        const double x = radius + i * (2 * radius + 48); // Центр очередного кружка
-        QGraphicsEllipseItem* circle = traversalScene->addEllipse(-radius, -radius, 2 * radius, 2 * radius,
-            QPen(QColor(45, 65, 95), 2), QBrush(QColor(225, 237, 255))); // Кружок элемента
-        circle->setPos(x, 0);
-        circle->setData(0, values[i]);
-        QGraphicsSimpleTextItem* text = traversalScene->addSimpleText(values[i], font()); // Подпись внутри кружка
-        text->setPos(x - text->boundingRect().width() / 2, -text->boundingRect().height() / 2);
-        if(i + 1 < values.GetLength()) {
-            const double end = x + radius + 48; // Конец стрелки у следующего кружка
-            const QColor color(90, 100, 115); // Цвет стрелки
-            traversalScene->addLine(x + radius, 0, end - 8, 0, QPen(color, 2));
-            QPolygonF arrow; // Наконечник стрелки вправо
-            arrow << QPointF(end, 0) << QPointF(end - 8, -5) << QPointF(end - 8, 5);
-            traversalScene->addPolygon(arrow, QPen(color), QBrush(color));
-        }
-    }
-    traversalScene->setSceneRect(traversalScene->itemsBoundingRect().adjusted(-16, -16, 16, 16));
-    traversalView->show();
-    traversalView->horizontalScrollBar()->setValue(traversalView->horizontalScrollBar()->minimum());
+    while(iterator->HasNext()) values.Append(treeValueText(iterator->Next()));
+    drawTraversalSequence(*traversalView, values, font(), QStringLiteral("Дерево пустое"));
 }
 
 /* Располагает левых потомков слева, правых справа с учётом реальной глубины */
@@ -572,7 +516,7 @@ void TreeWidget::showTree() {
 }
 
 /* Отрисовывает узлы и связи в указанной панели */
-void TreeWidget::drawTree(TreeGraphicsView& target, const DynamicArray<DisplayNode>& nodes, const QString& highlighted) {
+void TreeWidget::drawTree(StructureGraphicsView& target, const DynamicArray<DisplayNode>& nodes, const QString& highlighted) {
     QGraphicsScene* scene = target.scene();
     scene->clear();
     if(nodes.GetLength() == 0) {
@@ -607,5 +551,5 @@ void TreeWidget::drawTree(TreeGraphicsView& target, const DynamicArray<DisplayNo
         }
     }
     scene->setSceneRect(scene->itemsBoundingRect().adjusted(-24, -24, 24, 24));
-    target.fitTree();
+    target.fitScene();
 }
