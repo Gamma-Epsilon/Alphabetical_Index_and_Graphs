@@ -51,7 +51,6 @@ bool DirectedGraph<T>::RemoveVertex(const T& vertex) {
 /* Добавление дуги */
 template <class T> 
 bool DirectedGraph<T>::AddEdge(const T& from, const T& to) {
-    if(!(from < to) && !(to < from))                 return false;
     if(!ContainsVertex(from) || !ContainsVertex(to)) return false;
 
     AvlTree<T>& fromNeighbors  = outgoing.Get(from);

@@ -6,7 +6,9 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPainterPath>
 #include <QPushButton>
+#include <QStackedWidget>
 #include <QVBoxLayout>
 #include <cmath>
 #include <limits>
@@ -50,9 +52,37 @@ QString vertexLabel(int value) { return QString::number(value); }
 QString vertexLabel(double value) { return QString::number(value, 'g', std::numeric_limits<double>::max_digits10); }
 QString vertexLabel(const std::string& value) { return QString::fromStdString(value); }
 
-/* Рисует связь до границ вершин и разносит встречные дуги */
+/* Рисует стрелку в направлении конца дуги */
+void drawArrow(QGraphicsScene& scene, const QPointF& end, const QPointF& direction, const QColor& color) {
+    const QPointF normal(-direction.y(), direction.x());
+    const QPointF base = end - direction * 11;
+    QPolygonF arrow;
+    arrow << end << base + normal * 5 << base - normal * 5;
+    scene.addPolygon(arrow, QPen(color), QBrush(color));
+}
+
+/* Рисует петли и связи между вершинами */
 void drawConnection(QGraphicsScene& scene, const QPointF& from, const QPointF& to,
                     double radius, bool directed, bool reciprocal) {
+    const QColor color(90, 100, 115);
+    if(from == to) {
+        const double halfWidth = radius / 2;
+        const double edgeHeight = std::sqrt(radius * radius - halfWidth * halfWidth);
+        const QPointF start = from + QPointF(-halfWidth, -edgeHeight);
+        const QPointF end = from + QPointF(halfWidth, -edgeHeight);
+        const QPointF leftControl = from + QPointF(-halfWidth - 30, -radius - 65);
+        const QPointF rightControl = from + QPointF(halfWidth + 30, -radius - 65);
+
+        QPainterPath loop(start);
+        loop.cubicTo(leftControl, rightControl, end);
+        scene.addPath(loop, QPen(color, 2));
+        if(directed) {
+            const QLineF tangent(rightControl, end);
+            drawArrow(scene, end, (end - rightControl) / tangent.length(), color);
+        }
+        return;
+    }
+
     const QLineF centerLine(from, to);
     const QPointF direction = (to - from) / centerLine.length();
     const QPointF normal(-direction.y(), direction.x());
@@ -60,14 +90,8 @@ void drawConnection(QGraphicsScene& scene, const QPointF& from, const QPointF& t
     const double trim = std::sqrt(radius * radius - offset * offset);
     const QPointF start = from + direction * trim + normal * offset;
     const QPointF end = to - direction * trim + normal * offset;
-    const QColor color(90, 100, 115);
     scene.addLine(QLineF(start, end), QPen(color, 2));
-    if(directed) {
-        const QPointF base = end - direction * 11;
-        QPolygonF arrow;
-        arrow << end << base + normal * 5 << base - normal * 5;
-        scene.addPolygon(arrow, QPen(color), QBrush(color));
-    }
+    if(directed) drawArrow(scene, end, direction, color);
 }
 }
 
@@ -89,7 +113,25 @@ GraphWidget::GraphWidget(QWidget* parent) : QWidget(parent) {
     choices->addStretch();
     layout->addLayout(choices);
 
-    auto* vertices = new QHBoxLayout;
+    QHBoxLayout* operations = new QHBoxLayout;
+    QLabel* operationLabel = new QLabel(QStringLiteral("Операции с графом"), this);
+    graphOperation = new QComboBox(this);
+    graphOperation->setObjectName(QStringLiteral("graphOperationComboBox"));
+    graphOperation->setAccessibleName(operationLabel->text());
+    operationLabel->setBuddy(graphOperation);
+    graphOperation->addItems({QStringLiteral("Вставка узла"), QStringLiteral("Вставка дуги"),
+        QStringLiteral("Удаление узла"), QStringLiteral("Обход графа"), QStringLiteral("Очистка графа")});
+    operations->addWidget(operationLabel);
+    operations->addWidget(graphOperation);
+    operations->addStretch();
+    layout->addLayout(operations);
+
+    QStackedWidget* operationPages = new QStackedWidget(this);
+    layout->addWidget(operationPages);
+
+    QWidget* vertexPage = new QWidget(operationPages);
+    QHBoxLayout* vertices = new QHBoxLayout(vertexPage);
+    vertices->setContentsMargins(0, 0, 0, 0);
     vertexInput = makeInput(this, QStringLiteral("graphVertexInput"), QStringLiteral("Значение узла"));
     auto* addVertexButton = new QPushButton(QStringLiteral("Добавить узел"), this);
     addVertexButton->setObjectName(QStringLiteral("graphAddVertexButton"));
@@ -97,10 +139,11 @@ GraphWidget::GraphWidget(QWidget* parent) : QWidget(parent) {
     clearButton->setObjectName(QStringLiteral("graphClearButton"));
     vertices->addWidget(vertexInput, 1);
     vertices->addWidget(addVertexButton);
-    vertices->addWidget(clearButton);
-    layout->addLayout(vertices);
+    operationPages->addWidget(vertexPage);
 
-    auto* edges = new QHBoxLayout;
+    QWidget* edgePage = new QWidget(operationPages);
+    QHBoxLayout* edges = new QHBoxLayout(edgePage);
+    edges->setContentsMargins(0, 0, 0, 0);
     edgeFrom = makeInput(this, QStringLiteral("graphEdgeFrom"), QStringLiteral("Начало связи"));
     edgeTo = makeInput(this, QStringLiteral("graphEdgeTo"), QStringLiteral("Конец связи"));
     addEdgeButton = new QPushButton(this);
@@ -108,18 +151,21 @@ GraphWidget::GraphWidget(QWidget* parent) : QWidget(parent) {
     edges->addWidget(edgeFrom, 1);
     edges->addWidget(edgeTo, 1);
     edges->addWidget(addEdgeButton);
-    layout->addLayout(edges);
+    operationPages->addWidget(edgePage);
 
-    auto* operations = new QHBoxLayout;
-    operations->addWidget(new QLabel(QStringLiteral("Операции с графом"), this));
+    QWidget* removalPage = new QWidget(operationPages);
+    QHBoxLayout* removal = new QHBoxLayout(removalPage);
+    removal->setContentsMargins(0, 0, 0, 0);
     removalInput = makeInput(this, QStringLiteral("graphRemovalInput"), QStringLiteral("Значение удаляемого узла"));
     removeButton = new QPushButton(QStringLiteral("Удалить узел"), this);
     removeButton->setObjectName(QStringLiteral("graphRemoveVertexButton"));
-    operations->addWidget(removalInput, 1);
-    operations->addWidget(removeButton);
-    layout->addLayout(operations);
+    removal->addWidget(removalInput, 1);
+    removal->addWidget(removeButton);
+    operationPages->addWidget(removalPage);
 
-    auto* traversal = new QHBoxLayout;
+    QWidget* traversalPage = new QWidget(operationPages);
+    QHBoxLayout* traversal = new QHBoxLayout(traversalPage);
+    traversal->setContentsMargins(0, 0, 0, 0);
     traversal->addWidget(new QLabel(QStringLiteral("Метод обхода"), this));
     traversalMethod = new QComboBox(this);
     traversalMethod->setObjectName(QStringLiteral("graphTraversalMethodComboBox"));
@@ -130,7 +176,16 @@ GraphWidget::GraphWidget(QWidget* parent) : QWidget(parent) {
     traversal->addWidget(traversalMethod);
     traversal->addWidget(traversalStart, 1);
     traversal->addWidget(traversalButton);
-    layout->addLayout(traversal);
+    operationPages->addWidget(traversalPage);
+
+    QWidget* clearPage = new QWidget(operationPages);
+    QHBoxLayout* clearing = new QHBoxLayout(clearPage);
+    clearing->setContentsMargins(0, 0, 0, 0);
+    clearing->addWidget(clearButton);
+    clearing->addStretch();
+    operationPages->addWidget(clearPage);
+    connect(graphOperation, &QComboBox::currentIndexChanged, operationPages, &QStackedWidget::setCurrentIndex);
+
     layout->addWidget(new QLabel(QStringLiteral("При смене вида графа или типа данных граф очищается."), this));
 
     status = new QLabel(this);
@@ -181,6 +236,7 @@ void GraphWidget::resetGraph() {
         else graph.emplace<UndirectedGraph<std::string>>();
     }
     for(auto* input : {vertexInput, edgeFrom, edgeTo, removalInput, traversalStart}) input->clear();
+    graphOperation->setItemText(1, directed ? QStringLiteral("Вставка дуги") : QStringLiteral("Вставка ребра"));
     addEdgeButton->setText(directed ? QStringLiteral("Добавить дугу") : QStringLiteral("Добавить ребро"));
     status->clear();
     clearTraversal();
@@ -190,7 +246,7 @@ void GraphWidget::resetGraph() {
 
 /* Обновляет доступность операций по числу вершин */
 void GraphWidget::updateActions(int vertexCount) {
-    addEdgeButton->setEnabled(vertexCount >= 2);
+    addEdgeButton->setEnabled(vertexCount >= 1);
     removeButton->setEnabled(vertexCount > 0);
     traversalButton->setEnabled(vertexCount > 0);
 }
@@ -226,7 +282,6 @@ void GraphWidget::applyAction(Graph<T>& selected, Action action, const QLineEdit
             const T target = readVertex<T>(*edgeTo);
             if(!selected.ContainsVertex(vertex) || !selected.ContainsVertex(target))
                 throw std::invalid_argument("Сначала добавьте обе вершины.");
-            if(vertex == target) throw std::invalid_argument("Петли в графе запрещены.");
             if(!selected.AddEdge(vertex, target)) throw std::invalid_argument("Такая связь уже есть в графе.");
             edgeFrom->clear();
             edgeTo->clear();

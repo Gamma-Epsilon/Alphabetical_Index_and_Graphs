@@ -22,11 +22,13 @@ void GraphEdgeIterator<T>::PrepareNext() {
         while(neighbors && neighbors->HasNext()) {
             const T& neighbor = neighbors->Next(); 
 
-            if(isDirected || *currentVertex < neighbor) {
+            /* Следует ли возвращать очередное ребро при обходе? */
+            if(isDirected || !(neighbor < *currentVertex)) {
                 /* 
-                Если Directed, то вс едуги самостоятельные. 
-                Для неориентированного текущая вершина меньше соседней - возвращаем, иначе это то же ребро
+                Для ориентированного графа isDirected == true, поэтому возвращаются все дуги
+                Для неориентированного допускаем равенство соседа и текущей вершины для допущения петли
                 */
+
                 nextNeighbor = &neighbor; 
                 return;
             }

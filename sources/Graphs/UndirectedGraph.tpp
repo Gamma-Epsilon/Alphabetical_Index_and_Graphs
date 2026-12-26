@@ -38,7 +38,6 @@ bool UndirectedGraph<T>::RemoveVertex(const T& vertex) {
 /* Добавление ребра */
 template <class T>
 bool UndirectedGraph<T>::AddEdge(const T& from, const T& to) {
-    if(!(from < to) && !(to < from))                 return false; // Не петля
     if(!ContainsVertex(from) || !ContainsVertex(to)) return false;
 
     /* Ссылки на AVL-деревья соседей */
@@ -46,6 +45,9 @@ bool UndirectedGraph<T>::AddEdge(const T& from, const T& to) {
     AvlTree<T>& toNeighbors   = adjacency.Get(to);
     
     if(!fromNeighbors.Insert(to)) return false;
+
+    /* Петля хранится в одной строке матрицы */
+    if(&fromNeighbors == &toNeighbors) return true;
 
     /* Восстанавливаем первую строку при ошибке вставки во вторую */
     try {
@@ -68,7 +70,7 @@ bool UndirectedGraph<T>::RemoveEdge(const T& from, const T& to) {
 
     if(!fromNeighbors.Remove(to)) return false;
 
-    toNeighbors.Remove(from);
+    if(&fromNeighbors != &toNeighbors) toNeighbors.Remove(from);
 
     return true; 
 }
@@ -86,8 +88,14 @@ int UndirectedGraph<T>::GetEdgeCount() const {
     long long count = 0;
     UniquePtr<Iterator<KeyValue<T, AvlTree<T>>>> iterator = adjacency.GetIterator();
 
-    while(iterator->HasNext()) count += iterator->Next().value.GetCount();
+    while(iterator->HasNext()) {
+        const KeyValue<T, AvlTree<T>>& entry = iterator->Next();
+        count += entry.value.GetCount();
 
+        /* Петля учитывается в степени вершины дважды */
+        if(entry.value.Find(entry.key) != nullptr) count++;
+    }
+    
     /* Каждое ребро хранится в двух строках матрицы */
     return count / 2; 
 }
@@ -127,7 +135,14 @@ template <class T>
 int UndirectedGraph<T>::GetDegree(const T& vertex) const {
     if(!ContainsVertex(vertex)) throw VertexDoesNotExist("UndirectedGraph::GetDegree - vertex is absent");
 
-    return adjacency.Get(vertex).GetCount();
+    const AvlTree<T>& neighbors = adjacency.Get(vertex);
+
+    return adjacency.Get(vertex).GetCount() + (neighbors.Find(vertex) != nullptr ? 1 : 0);
+    
+    /* 
+    Петля увеличивает степень вершины на два, 
+    поскольку оба её конца инцидентны одной вершине
+    */
 }
 
 

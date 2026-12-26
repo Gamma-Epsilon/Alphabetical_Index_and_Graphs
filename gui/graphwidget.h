@@ -34,6 +34,7 @@ private:
                  DirectedGraph<std::string>, UndirectedGraph<std::string>> graph;
     QComboBox* graphType;
     QComboBox* dataType;
+    QComboBox* graphOperation;
     QComboBox* traversalMethod;
     QLineEdit* vertexInput;
     QLineEdit* edgeFrom;
