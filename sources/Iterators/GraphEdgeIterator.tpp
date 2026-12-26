@@ -9,7 +9,7 @@
 
 /* Конструктор */
 template <class T>
-GraphEdgeIterator<T>::GraphEdgeIterator(UniquePtr<Iterator<KeyValue<T, AvlTree<T>>>>, bool isDirected) : rows(std::move(iterator)), isDirected(isDirected) {
+GraphEdgeIterator<T>::GraphEdgeIterator(UniquePtr<Iterator<KeyValue<T, AvlTree<T>>>> iterator, bool isDirected) : rows(std::move(iterator)), isDirected(isDirected) {
     PrepareNext();
 }
 

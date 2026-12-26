@@ -38,5 +38,6 @@ public:
     const Edge<T>& Next() override;
 };
 
+#include "../../sources/Iterators/GraphEdgeIterator.tpp"
 
 #endif /* GRAPH_EDGE_ITERATOR_HPP */

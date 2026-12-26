@@ -127,4 +127,17 @@ public:
     }
 };
 
+class VertexDoesNotExist : public std::exception {
+private:
+    std::string message;
+public:
+    /* Конструкторы */
+    VertexDoesNotExist() : message("The vertex is not in a graph") {}
+    explicit VertexDoesNotExist(const std::string& msg) : message(msg) {}
+
+    const char* what() const noexcept override {
+        return message.c_str();
+    }
+};
+
 #endif /* EXCEPTIONS_H */
