@@ -155,7 +155,7 @@ UniquePtr<Iterator<T>> UndirectedGraph<T>::GetVertexIterator() const {
 /* Получение итератора по рёбрам */
 template <class T>
 UniquePtr<Iterator<Edge<T>>> UndirectedGraph<T>::GetEdgeIterator() const {
-    return UniquePtr<Iterator<Edge<T>>>(new GraphEdgeIterator<T>(*this, false));
+    return UniquePtr<Iterator<Edge<T>>>(new EdgeIterator<T>(*this, false));
 }
 
 

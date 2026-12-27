@@ -316,9 +316,107 @@ UniquePtr<Iterator<T>> AvlTree<T>::GetIterator(TraversalOrder order) const {
 
 
 /* Реализация методов общего интерфейса */
+/* Количество вершин */
+template <class T>
+int AvlTree<T>::GetVertexCount() const {
+    return GetCount();
+}
+
+/* Количество рёбер */
+template <class T>
+int AvlTree<T>::GetEdgeCount() const {
+    return count > 0 ? count - 1 : 0;
+}
+
+/* Проверка наличия вершины */
+template <class T>
+bool AvlTree<T>::ContainsVertex(const T& vertex) const {
+    return FindNode(vertex) != nullptr;
+}
+
+/* Проверка наличия дуги от родителя к непосредственному потомку */
+template <class T>
+bool AvlTree<T>::ContainsEdge(const T& from, const T& to) const {
+    const Node* parent = FindNode(from);
+    if(!parent) return false;
+
+    const Node* child = to < from ? parent->GetLeft() : parent->GetRight();
+
+    return child && !(to < child->item) && !(child->item < to);
+}
+
+/* Получение соседей вершины */
+template <class T>
+DynamicArray<T> AvlTree<T>::GetNeighbors(const T& vertex) const {
+    const Node* node = FindNode(vertex);
+    if(!node) throw VertexDoesNotExist("AvlTree::GetNeighbors - vertex is absent");
+
+    DynamicArray<T> result;
+
+    /* Добавление потомков слева направо */
+    if(node->left)  result.Append(node->left->item);
+    if(node->right) result.Append(node->right->item);
+
+    return result;
+}
+
+/* Получение предшественника вершины */
+template <class T>
+DynamicArray<T> AvlTree<T>::GetPredecessors(const T& vertex) const {
+    const Node* node   = root.get();
+    const Node* parent = nullptr;
+
+    /* При спуске по дереву запоминаем предыдущий узел */
+    while(node) {
+        if(vertex < node->item) {
+            parent = node;
+            node = node->left.get();
+        } else if(node->item < vertex) {
+            parent = node;
+            node = node->right.get();
+        } else {
+            break;
+        }
+    }
+
+    if(!node) throw VertexDoesNotExist("AvlTree::GetPredecessors - vertex is absent");
+
+    /* У корня нет родителя */
+    DynamicArray<T> result;
+    if(parent) result.Append(parent->item);
+
+    return result;
+}
+
+/* Количество входящих дуг */
+template <class T>
+int AvlTree<T>::GetInDegree(const T& vertex) const {
+    const Node* node = FindNode(vertex);
+    if(!node) throw VertexDoesNotExist("AvlTree::GetInDegree - vertex is absent");
+
+    return node == root.get() ? 0 : 1;
+}
+
+/* Количество исходящих дуг */
+template <class T>
+int AvlTree<T>::GetOutDegree(const T& vertex) const {
+    const Node* node = FindNode(vertex);
+    if(!node) throw VertexDoesNotExist("AvlTree::GetOutDegree - vertex is absent");
+
+    return (node->GetLeft() != nullptr) + (node->GetRight() != nullptr);
+}
+
+/* Получение итератора по вершинам */
+template <class T>
+UniquePtr<Iterator<T>> AvlTree<T>::GetVertexIterator() const {
+    return GetIterator(TraversalOrder::LeftRootRight);
+}
+
+/* Получение итератора по ребрам */
 template <class T>
 UniquePtr<Iterator<Edge<T>>> AvlTree<T>::GetEdgeIterator() const {
     return UniquePtr<Iterator<Edge<T>>>(new EdgeIterator<T>(*this, true));
 }
+
 
 #endif /* AVL_TREE_TPP */

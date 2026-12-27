@@ -27,7 +27,7 @@ private:
     };
     
     UniquePtr<Node> root; 
-    int count = 0; 
+    int count = 0; // текущее количество узлов дерева
 
     /* Вспомогательные рекурсивные операции */
     bool InsertNode(UniquePtr<Node>& node, const T& item);    // "Продолжить вставку с конкретной ветки"
