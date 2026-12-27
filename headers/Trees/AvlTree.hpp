@@ -83,6 +83,29 @@ public:
 
     /* Итераторы для обхода */
     UniquePtr<Iterator<T>> GetIterator(TraversalOrder order) const override;
+
+    /* Общие методы для контракта */
+    
+    /* Количество вершин и ребер */
+    int GetVertexCount() const override;
+    int GetEdgeCount()   const override;
+
+    /* Проверка существования вершины и ребра */
+    bool ContainsVertex(const T& vertex)          const override;
+    bool ContainsEdge(const T& from, const T& to) const override;
+
+    /* Получение соседей и предшественников */
+    DynamicArray<T> GetNeighbors(const T& vertex)    const override;
+    DynamicArray<T> GetPredecessors(const T& vertex) const override;
+
+    /* Количество входящих и исходящих дуг */
+    int GetInDegree(const T& vertex)  const override;
+    int GetOutDegree(const T& vertex) const override;
+
+    /* Итераторы графа */
+    UniquePtr<Iterator<T>> GetVertexIterator()     const override;
+    UniquePtr<Iterator<Edge<T>>> GetEdgeIterator() const override;
+
 };
 
 #include "../../sources/Trees/AvlTree.tpp"

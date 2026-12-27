@@ -1,5 +1,7 @@
 #include "graphwidget.h"
 #include "structuregraphics.h"
+#include "Graphs/GraphMapWhereReduce.hpp"
+#include <QPlainTextEdit>
 #include "Iterators/BFSGraphIterator.hpp"
 #include "Iterators/DFSGraphIterator.hpp"
 #include <QComboBox>
@@ -17,6 +19,21 @@
 #include <type_traits>
 
 namespace {
+template <class T>
+T graphArithmetic(T left, T right, bool multiply) {
+    if constexpr(std::is_same_v<T, int>) {
+        const long long wideLeft = left;
+        const long long result = multiply ? wideLeft * right : wideLeft + right;
+        if(result < std::numeric_limits<int>::min() || result > std::numeric_limits<int>::max())
+            throw std::overflow_error("Результат выходит за диапазон int.");
+        return static_cast<int>(result);
+    } else {
+        const T result = multiply ? left * right : left + right;
+        if(!std::isfinite(result)) throw std::overflow_error("Результат должен быть конечным числом.");
+        return result;
+    }
+}
+
 /* Создаёт поле с подписью для экранного диктора */
 QLineEdit* makeInput(QWidget* parent, const QString& name, const QString& label) {
     auto* input = new QLineEdit(parent);
@@ -120,7 +137,9 @@ GraphWidget::GraphWidget(QWidget* parent) : QWidget(parent) {
     graphOperation->setAccessibleName(operationLabel->text());
     operationLabel->setBuddy(graphOperation);
     graphOperation->addItems({QStringLiteral("Вставка узла"), QStringLiteral("Вставка дуги"),
-        QStringLiteral("Удаление узла"), QStringLiteral("Обход графа"), QStringLiteral("Очистка графа")});
+        QStringLiteral("Удаление узла"), QStringLiteral("Обход графа"), QStringLiteral("Очистка графа"),
+        QStringLiteral("Преобразовать (Map)"), QStringLiteral("Отфильтровать (Where)"),
+        QStringLiteral("Свернуть (Reduce)")});
     operations->addWidget(operationLabel);
     operations->addWidget(graphOperation);
     operations->addStretch();
@@ -184,7 +203,28 @@ GraphWidget::GraphWidget(QWidget* parent) : QWidget(parent) {
     clearing->addWidget(clearButton);
     clearing->addStretch();
     operationPages->addWidget(clearPage);
-    connect(graphOperation, &QComboBox::currentIndexChanged, operationPages, &QStackedWidget::setCurrentIndex);
+    QWidget* rulePage = new QWidget(operationPages);
+    QHBoxLayout* rules = new QHBoxLayout(rulePage);
+    rules->setContentsMargins(0, 0, 0, 0);
+    operationRule = new QComboBox(rulePage);
+    operationRule->setObjectName(QStringLiteral("graphOperationRuleComboBox"));
+    operationRule->setAccessibleName(QStringLiteral("Правило операции"));
+    operationInput = makeInput(rulePage, QStringLiteral("graphOperationInput"), QString{});
+    QPushButton* execute = new QPushButton(QStringLiteral("Выполнить"), rulePage);
+    execute->setObjectName(QStringLiteral("graphExecuteOperationButton"));
+    rules->addWidget(operationRule);
+    rules->addWidget(operationInput, 1);
+    rules->addWidget(execute);
+    const int rulePageIndex = operationPages->addWidget(rulePage);
+    connect(graphOperation, &QComboBox::currentIndexChanged, this, [this, operationPages, rulePageIndex](int index) {
+        operationPages->setCurrentIndex(index < rulePageIndex ? index : rulePageIndex);
+        updateRules();
+    });
+    connect(execute, &QPushButton::clicked, this, [this, rulePageIndex]() {
+        const Action actions[] = {Action::Map, Action::Where, Action::Reduce};
+        perform(actions[graphOperation->currentIndex() - rulePageIndex], *operationInput);
+    });
+    connect(operationInput, &QLineEdit::returnPressed, execute, &QPushButton::click);
 
     layout->addWidget(new QLabel(QStringLiteral("При смене вида графа или типа данных граф очищается."), this));
 
@@ -195,7 +235,28 @@ GraphWidget::GraphWidget(QWidget* parent) : QWidget(parent) {
     layout->addWidget(status);
     view = new StructureGraphicsView(this);
     view->setObjectName(QStringLiteral("graphGraphicsView"));
-    layout->addWidget(view, 1);
+    QHBoxLayout* graphPanels = new QHBoxLayout;
+    QVBoxLayout* original = new QVBoxLayout;
+    originalTitle = new QLabel(QStringLiteral("Исходный граф"), this);
+    original->addWidget(originalTitle);
+    original->addWidget(view, 1);
+    graphPanels->addLayout(original, 1);
+
+    resultPanel = new QWidget(this);
+    resultPanel->setObjectName(QStringLiteral("graphResultPanel"));
+    QVBoxLayout* resultLayout = new QVBoxLayout(resultPanel);
+    resultLayout->setContentsMargins(0, 0, 0, 0);
+    resultTitle = new QLabel(resultPanel);
+    resultLayout->addWidget(resultTitle);
+    resultView = new StructureGraphicsView(resultPanel);
+    resultView->setObjectName(QStringLiteral("graphResultGraphicsView"));
+    resultLayout->addWidget(resultView, 1);
+    resultText = new QPlainTextEdit(resultPanel);
+    resultText->setObjectName(QStringLiteral("graphOperationResultText"));
+    resultText->setReadOnly(true);
+    resultLayout->addWidget(resultText, 1);
+    graphPanels->addWidget(resultPanel, 1);
+    layout->addLayout(graphPanels, 1);
     traversalView = new QGraphicsView(this);
     traversalView->setScene(new QGraphicsScene(traversalView));
     traversalView->setObjectName(QStringLiteral("graphTraversalView"));
@@ -240,8 +301,10 @@ void GraphWidget::resetGraph() {
     addEdgeButton->setText(directed ? QStringLiteral("Добавить дугу") : QStringLiteral("Добавить ребро"));
     status->clear();
     clearTraversal();
+    clearResult();
+    updateRules();
     updateActions(0);
-    std::visit([this](const auto& selected) { drawGraph(selected); }, graph);
+    std::visit([this](const auto& selected) { drawGraph(selected, *view); }, graph);
 }
 
 /* Обновляет доступность операций по числу вершин */
@@ -271,6 +334,16 @@ void GraphWidget::perform(Action action, const QLineEdit& input) {
 /* Выполняет добавление, удаление или обход без изменения алгоритмов графа */
 template <template <class> class Graph, class T>
 void GraphWidget::applyAction(Graph<T>& selected, Action action, const QLineEdit& input) {
+    if(action == Action::Map || action == Action::Where || action == Action::Reduce) {
+        if constexpr(std::is_same_v<T, std::string>) {
+            if(input.text().isEmpty() && action != Action::Reduce)
+                throw std::invalid_argument("Введите значение узла.");
+            applyGraphOperation(selected, action, input.text().toStdString());
+        } else {
+            applyGraphOperation(selected, action, readVertex<T>(input));
+        }
+        return;
+    }
     const T vertex = readVertex<T>(input);
     switch(action) {
         case Action::AddVertex:
@@ -296,16 +369,93 @@ void GraphWidget::applyAction(Graph<T>& selected, Action action, const QLineEdit
         case Action::Traverse:
             drawTraversal(selected, vertex);
             return;
+        case Action::Map:
+        case Action::Where:
+        case Action::Reduce:
+            return;
     }
     clearTraversal();
+    clearResult();
     updateActions(selected.GetVertexCount());
-    drawGraph(selected);
+    drawGraph(selected, *view);
+}
+
+/* Обновляет правила и поле параметра для выбранной операции */
+void GraphWidget::updateRules() {
+    const bool strings = dataType->currentIndex() == 2;
+    operationRule->clear();
+    operationInput->clear();
+    QString label;
+    switch(graphOperation->currentIndex()) {
+        case 5:
+            if(strings) operationRule->addItems({QStringLiteral("Добавить префикс"), QStringLiteral("Добавить суффикс")});
+            else operationRule->addItems({QStringLiteral("Прибавить"), QStringLiteral("Умножить")});
+            label = strings ? QStringLiteral("Текст") : QStringLiteral("Число");
+            break;
+        case 6:
+            if(strings) operationRule->addItem(QStringLiteral("Содержит текст"));
+            else operationRule->addItems({QStringLiteral("Больше"), QStringLiteral("Меньше"), QStringLiteral("Равно")});
+            label = strings ? QStringLiteral("Искомый текст") : QStringLiteral("Значение для сравнения");
+            break;
+        case 7:
+            if(strings) operationRule->addItem(QStringLiteral("Объединить строки"));
+            else operationRule->addItems({QStringLiteral("Сумма"), QStringLiteral("Произведение")});
+            label = QStringLiteral("Начальное значение");
+            break;
+    }
+    operationInput->setPlaceholderText(label);
+    operationInput->setAccessibleName(label);
+}
+
+/* Убирает результат после изменения исходного графа */
+void GraphWidget::clearResult() {
+    resultView->scene()->clear();
+    resultText->clear();
+    resultPanel->hide();
+    originalTitle->hide();
+}
+
+/* Показывает новый граф или значение свёртки справа */
+template <template <class> class Graph, class T>
+void GraphWidget::applyGraphOperation(const Graph<T>& selected, Action action, const T& value) {
+    const int rule = operationRule->currentIndex();
+    if(action == Action::Reduce) {
+        const T result = GraphReduce<T>(selected, value, [rule](const T& key, const T& accumulated) {
+            if constexpr(std::is_same_v<T, std::string>) return accumulated + key;
+            else return graphArithmetic(accumulated, key, rule == 1);
+        });
+        resultTitle->setText(QStringLiteral("Результат свёртки"));
+        resultText->setPlainText(vertexLabel(result));
+    } else if(action == Action::Map) {
+        const Graph<T> result = GraphMap(selected, [&](const T& key) {
+            if constexpr(std::is_same_v<T, std::string>) return rule == 0 ? value + key : key + value;
+            else return graphArithmetic(key, value, rule == 1);
+        });
+        resultTitle->setText(QStringLiteral("Результат преобразования"));
+        drawGraph(result, *resultView);
+    } else {
+        const Graph<T> result = GraphWhere(selected, [&](const T& key) {
+            if constexpr(std::is_same_v<T, std::string>) return key.find(value) != std::string::npos;
+            else {
+                if(rule == 0) return key > value;
+                if(rule == 1) return key < value;
+                return key == value;
+            }
+        });
+        resultTitle->setText(QStringLiteral("Результат фильтрации"));
+        drawGraph(result, *resultView);
+    }
+    resultView->setVisible(action != Action::Reduce);
+    resultText->setVisible(action == Action::Reduce);
+    originalTitle->show();
+    resultPanel->show();
+    status->clear();
 }
 
 /* Рисует все вершины графа и его связи */
 template <class T>
-void GraphWidget::drawGraph(const IGraph<T>& selected) {
-    auto& scene = *view->scene();
+void GraphWidget::drawGraph(const IGraph<T>& selected, StructureGraphicsView& target) {
+    QGraphicsScene& scene = *target.scene();
     scene.clear();
     const int count = selected.GetVertexCount();
     if(count == 0) {
@@ -350,7 +500,7 @@ void GraphWidget::drawGraph(const IGraph<T>& selected) {
         }
     }
     scene.setSceneRect(scene.itemsBoundingRect().adjusted(-24, -24, 24, 24));
-    view->fitScene();
+    target.fitScene();
 }
 
 /* Показывает вершины в порядке выдачи выбранного итератора */

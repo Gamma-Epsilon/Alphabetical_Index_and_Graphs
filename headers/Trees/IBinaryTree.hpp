@@ -3,6 +3,7 @@
 
 #include "../Iterators/Iterator.hpp"
 #include "../Pointers/UniquePtr.hpp"
+#include "../Graphs/IDirectedAcyclicGraph.hpp"
 
 enum class TraversalOrder {
     LeftRootRight, // ЛКП
@@ -16,7 +17,7 @@ enum class TraversalOrder {
 
 
 template <class T> 
-class IBinaryTree {
+class IBinaryTree : public IDirectedAcyclicGraph<T> {
 public:
     /* Общая часть узла (интерфейс) */
     struct INode {
@@ -44,7 +45,7 @@ public:
 
     /* Итераторы для обхода */
     virtual UniquePtr<Iterator<T>> GetIterator(TraversalOrder order) const = 0; 
-
+    
 };
 
 
