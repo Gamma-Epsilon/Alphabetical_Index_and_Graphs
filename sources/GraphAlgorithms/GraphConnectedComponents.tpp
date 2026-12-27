@@ -6,7 +6,7 @@
 
 /* Поиск компонент связности неориентированного графа */
 template <template <class> class Traversal, class T> 
-DynamicArray<DynamicArray<T>> GraphCOnnectedComponents(const IUndirectedGraph<T>& graph) {
+DynamicArray<DynamicArray<T>> GraphConnectedComponents(const IUndirectedGraph<T>& graph) {
     DynamicArray<DynamicArray<T>> components; 
     AvlTree<T> visited; // 	Предотвращает повторный запуск обхода уже найденной компоненты
 

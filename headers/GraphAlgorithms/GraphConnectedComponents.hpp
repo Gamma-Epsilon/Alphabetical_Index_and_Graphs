@@ -1,7 +1,7 @@
 #ifndef GRAPH_CONNECTED_COMPONENTS_HPP
 #define GRAPH_CONNECTED_COMPONENTS_HPP
 
-#include "IUndirectedGraph.hpp"
+#include "../Graphs/IUndirectedGraph.hpp"
 #include "../Iterators/DFSGraphIterator.hpp"
 #include "../Iterators/BFSGraphIterator.hpp"
 #include "../Trees/AvlTree.hpp"

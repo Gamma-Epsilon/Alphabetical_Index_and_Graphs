@@ -33,7 +33,6 @@ int main() {
         std::cout << "Тесты корректности интерфейса программы\n";
         std::cout << "Главное меню:\n"
                   << "1) Тесты корректности (для всей программы)\n"
-                  << "2) (заглушечка)\n"
                   << "0) Выход\n"
                   << "Выберите пункт: ";
 
@@ -53,12 +52,6 @@ int main() {
         case 1:
             ClearScreen();
             RunAllCorrectnessTests();
-            WaitingForEnter();
-            break;
-
-        case 2:
-            ClearScreen();
-            std::cout << "Заглушечка.\n";
             WaitingForEnter();
             break;
 

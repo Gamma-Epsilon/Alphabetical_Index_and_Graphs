@@ -1,16 +1,22 @@
 #include "graphwidget.h"
 #include "structuregraphics.h"
+#include "GraphAlgorithms/GraphConnectedComponents.hpp"
 #include "Graphs/GraphMapWhereReduce.hpp"
 #include <QPlainTextEdit>
 #include "Iterators/BFSGraphIterator.hpp"
 #include "Iterators/DFSGraphIterator.hpp"
 #include <QComboBox>
 #include <QHBoxLayout>
+#include <QHeaderView>
+#include <QIcon>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPainterPath>
+#include <QPixmap>
 #include <QPushButton>
 #include <QStackedWidget>
+#include <QStandardItemModel>
+#include <QTreeWidget>
 #include <QVBoxLayout>
 #include <cmath>
 #include <limits>
@@ -80,8 +86,7 @@ void drawArrow(QGraphicsScene& scene, const QPointF& end, const QPointF& directi
 
 /* Рисует петли и связи между вершинами */
 void drawConnection(QGraphicsScene& scene, const QPointF& from, const QPointF& to,
-                    double radius, bool directed, bool reciprocal) {
-    const QColor color(90, 100, 115);
+                    double radius, bool directed, bool reciprocal, const QColor& color) {
     if(from == to) {
         const double halfWidth = radius / 2;
         const double edgeHeight = std::sqrt(radius * radius - halfWidth * halfWidth);
@@ -140,6 +145,8 @@ GraphWidget::GraphWidget(QWidget* parent) : QWidget(parent) {
         QStringLiteral("Удаление узла"), QStringLiteral("Обход графа"), QStringLiteral("Очистка графа"),
         QStringLiteral("Преобразовать (Map)"), QStringLiteral("Отфильтровать (Where)"),
         QStringLiteral("Свернуть (Reduce)")});
+    componentsOperationIndex = graphOperation->count();
+    graphOperation->addItem(QStringLiteral("Поиск компонент связности"));
     operations->addWidget(operationLabel);
     operations->addWidget(graphOperation);
     operations->addStretch();
@@ -217,12 +224,28 @@ GraphWidget::GraphWidget(QWidget* parent) : QWidget(parent) {
     rules->addWidget(execute);
     const int rulePageIndex = operationPages->addWidget(rulePage);
     connect(graphOperation, &QComboBox::currentIndexChanged, this, [this, operationPages, rulePageIndex](int index) {
+        if(index == componentsOperationIndex) {
+            if(graphType->currentIndex() == 0) {
+                graphOperation->setCurrentIndex(0);
+                return;
+            }
+            operationPages->hide();
+            clearTraversal();
+            showConnectedComponents();
+            return;
+        }
+        if(!componentsList->isHidden()) {
+            clearResult();
+            std::visit([this](const auto& selected) { drawGraph(selected, *view); }, graph);
+        }
         operationPages->setCurrentIndex(index < rulePageIndex ? index : rulePageIndex);
+        operationPages->show();
         updateRules();
     });
     connect(execute, &QPushButton::clicked, this, [this, rulePageIndex]() {
         const Action actions[] = {Action::Map, Action::Where, Action::Reduce};
-        perform(actions[graphOperation->currentIndex() - rulePageIndex], *operationInput);
+        const int actionIndex = graphOperation->currentIndex() - rulePageIndex;
+        if(actionIndex >= 0 && actionIndex < 3) perform(actions[actionIndex], *operationInput);
     });
     connect(operationInput, &QLineEdit::returnPressed, execute, &QPushButton::click);
 
@@ -255,6 +278,13 @@ GraphWidget::GraphWidget(QWidget* parent) : QWidget(parent) {
     resultText->setObjectName(QStringLiteral("graphOperationResultText"));
     resultText->setReadOnly(true);
     resultLayout->addWidget(resultText, 1);
+    componentsList = new QTreeWidget(resultPanel);
+    componentsList->setObjectName(QStringLiteral("graphComponentsList"));
+    componentsList->setAccessibleName(QStringLiteral("Компоненты связности"));
+    componentsList->setHeaderHidden(true);
+    componentsList->header()->setStretchLastSection(false);
+    componentsList->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    resultLayout->addWidget(componentsList, 1);
     graphPanels->addWidget(resultPanel, 1);
     layout->addLayout(graphPanels, 1);
     traversalView = new QGraphicsView(this);
@@ -304,7 +334,11 @@ void GraphWidget::resetGraph() {
     clearResult();
     updateRules();
     updateActions(0);
-    std::visit([this](const auto& selected) { drawGraph(selected, *view); }, graph);
+    if(directed && graphOperation->currentIndex() == componentsOperationIndex) graphOperation->setCurrentIndex(0);
+    auto* operationModel = qobject_cast<QStandardItemModel*>(graphOperation->model());
+    operationModel->item(componentsOperationIndex)->setEnabled(!directed);
+    if(graphOperation->currentIndex() == componentsOperationIndex) showConnectedComponents();
+    else std::visit([this](const auto& selected) { drawGraph(selected, *view); }, graph);
 }
 
 /* Обновляет доступность операций по числу вершин */
@@ -407,12 +441,58 @@ void GraphWidget::updateRules() {
     operationInput->setAccessibleName(label);
 }
 
-/* Убирает результат после изменения исходного графа */
+/* Скрывает правую панель и убирает предыдущие результаты */
 void GraphWidget::clearResult() {
     resultView->scene()->clear();
     resultText->clear();
+    componentsList->clear();
+    componentsList->hide();
     resultPanel->hide();
     originalTitle->hide();
+}
+
+/* Запускает поиск компонент для выбранного типа вершин */
+void GraphWidget::showConnectedComponents() {
+    try {
+        if(dataType->currentIndex() == 0) showConnectedComponents<int>(std::get<UndirectedGraph<int>>(graph));
+        else if(dataType->currentIndex() == 1) showConnectedComponents<double>(std::get<UndirectedGraph<double>>(graph));
+        else showConnectedComponents<std::string>(std::get<UndirectedGraph<std::string>>(graph));
+    } catch(const std::exception& error) {
+        status->setText(QString::fromUtf8(error.what()));
+    }
+}
+
+/* Выделяет компоненты на исходном графе и показывает их состав справа */
+template <class T>
+void GraphWidget::showConnectedComponents(const IUndirectedGraph<T>& selected) {
+    const auto components = GraphConnectedComponents<DFSGraphIterator>(selected);
+    std::map<T, QColor> colors;
+    componentsList->clear();
+    for(int i = 0; i < components.GetLength(); ++i) {
+        const double hue = std::fmod(0.58 + i * 0.618033988749895, 1.0);
+        const QColor color = QColor::fromHslF(hue, 0.65, 0.79);
+        QPixmap swatch(14, 14);
+        swatch.fill(color);
+        const QIcon icon(swatch);
+        auto* group = new QTreeWidgetItem(componentsList, {QStringLiteral("Компонента %1").arg(i + 1)});
+        group->setIcon(0, icon);
+        const auto& vertices = components[i];
+        for(int j = 0; j < vertices.GetLength(); ++j) {
+            const T& vertex = vertices[j];
+            colors.emplace(vertex, color);
+            auto* item = new QTreeWidgetItem(group, {vertexLabel(vertex)});
+            item->setIcon(0, icon);
+        }
+        group->setExpanded(true);
+    }
+    drawGraph(selected, *view, colors);
+    resultTitle->setText(QStringLiteral("Компонент связности: %1").arg(components.GetLength()));
+    resultView->hide();
+    resultText->hide();
+    componentsList->show();
+    originalTitle->show();
+    resultPanel->show();
+    status->clear();
 }
 
 /* Показывает новый граф или значение свёртки справа */
@@ -454,7 +534,8 @@ void GraphWidget::applyGraphOperation(const Graph<T>& selected, Action action, c
 
 /* Рисует все вершины графа и его связи */
 template <class T>
-void GraphWidget::drawGraph(const IGraph<T>& selected, StructureGraphicsView& target) {
+void GraphWidget::drawGraph(const IGraph<T>& selected, StructureGraphicsView& target,
+                            const std::map<T, QColor>& componentColors) {
     QGraphicsScene& scene = *target.scene();
     scene.clear();
     const int count = selected.GetVertexCount();
@@ -485,13 +566,17 @@ void GraphWidget::drawGraph(const IGraph<T>& selected, StructureGraphicsView& ta
         while(edges->HasNext()) {
             const auto& edge = edges->Next();
             const bool reciprocal = directed && selected.ContainsEdge(edge.to, edge.from);
-            drawConnection(scene, positions.at(edge.from), positions.at(edge.to), radius, directed, reciprocal);
+            const auto component = componentColors.find(edge.from);
+            const QColor color = component == componentColors.end() ? QColor(90, 100, 115) : component->second.darker(175);
+            drawConnection(scene, positions.at(edge.from), positions.at(edge.to), radius, directed, reciprocal, color);
         }
 
         for(const auto& [vertex, position] : positions) {
             const QString label = vertexLabel(vertex);
+            const auto component = componentColors.find(vertex);
+            const QColor fill = component == componentColors.end() ? QColor(225, 237, 255) : component->second;
             auto* circle = scene.addEllipse(-radius, -radius, 2 * radius, 2 * radius,
-                QPen(QColor(45, 65, 95), 2), QBrush(QColor(225, 237, 255)));
+                QPen(QColor(45, 65, 95), 2), QBrush(fill));
             circle->setPos(position);
             circle->setZValue(1);
             auto* text = scene.addSimpleText(label, font());

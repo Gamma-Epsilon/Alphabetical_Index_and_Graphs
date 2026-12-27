@@ -3,7 +3,9 @@
 
 #include "Graphs/DirectedGraph.hpp"
 #include "Graphs/UndirectedGraph.hpp"
+#include <QColor>
 #include <QWidget>
+#include <map>
 #include <string>
 #include <variant>
 
@@ -13,6 +15,7 @@ class QLabel;
 class QLineEdit;
 class QPushButton;
 class QPlainTextEdit;
+class QTreeWidget;
 class StructureGraphicsView;
 
 class GraphWidget : public QWidget {
@@ -27,12 +30,15 @@ private:
     void clearResult();
     void clearTraversal();
     void updateActions(int vertexCount);
+    void showConnectedComponents();
     void perform(Action action, const QLineEdit& input);
     template <template <class> class Graph, class T>
     void applyAction(Graph<T>& selected, Action action, const QLineEdit& input);
     template <template <class> class Graph, class T>
     void applyGraphOperation(const Graph<T>& selected, Action action, const T& value);
-    template <class T> void drawGraph(const IGraph<T>& selected, StructureGraphicsView& target);
+    template <class T> void showConnectedComponents(const IUndirectedGraph<T>& selected);
+    template <class T> void drawGraph(const IGraph<T>& selected, StructureGraphicsView& target,
+                                     const std::map<T, QColor>& componentColors = {});
     template <class T> void drawTraversal(const IGraph<T>& selected, const T& start);
 
     std::variant<DirectedGraph<int>, UndirectedGraph<int>, DirectedGraph<double>, UndirectedGraph<double>,
@@ -40,6 +46,7 @@ private:
     QComboBox* graphType;
     QComboBox* dataType;
     QComboBox* graphOperation;
+    int componentsOperationIndex;
     QComboBox* traversalMethod;
     QComboBox* operationRule;
     QLineEdit* operationInput;
@@ -58,6 +65,7 @@ private:
     QLabel* resultTitle;
     StructureGraphicsView* resultView;
     QPlainTextEdit* resultText;
+    QTreeWidget* componentsList;
     QGraphicsView* traversalView;
 };
 
