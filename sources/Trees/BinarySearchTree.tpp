@@ -235,13 +235,13 @@ UniquePtr<Iterator<T>> BinarySearchTree<T>::GetIterator(TraversalOrder order) co
 /* Реализация методов общего интерфейса */
 /* Количество вершин */
 template <class T>
-int AvlTree<T>::GetVertexCount() const {
+int BinarySearchTree<T>::GetVertexCount() const {
     return GetCount();
 }
 
 /* Количество рёбер */
 template <class T>
-int AvlTree<T>::GetEdgeCount() const {
+int BinarySearchTree<T>::GetEdgeCount() const {
     return count > 0 ? count - 1 : 0;
 }
 
