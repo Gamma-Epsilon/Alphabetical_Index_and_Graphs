@@ -2,7 +2,7 @@
 #define UNDIRECTED_GRAPH_TPP
 
 #include "../../headers/Graphs/UndirectedGraph.hpp"
-#include "../../headers/Iterators/GraphEdgeIterator.hpp"
+#include "../../headers/Iterators/EdgeIterator.hpp"
 #include "../../headers/Exceptions.hpp"
 
 /* Добавление вершины */
@@ -155,7 +155,7 @@ UniquePtr<Iterator<T>> UndirectedGraph<T>::GetVertexIterator() const {
 /* Получение итератора по рёбрам */
 template <class T>
 UniquePtr<Iterator<Edge<T>>> UndirectedGraph<T>::GetEdgeIterator() const {
-    return UniquePtr<Iterator<Edge<T>>>(new GraphEdgeIterator<T>(adjacency.GetIterator(), false));
+    return UniquePtr<Iterator<Edge<T>>>(new GraphEdgeIterator<T>(*this, false));
 }
 
 

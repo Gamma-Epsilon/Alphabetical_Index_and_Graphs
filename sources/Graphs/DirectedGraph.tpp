@@ -2,7 +2,7 @@
 #define DIRECTED_GRAPH_TPP
 
 #include "../../headers/Graphs/DirectedGraph.hpp"
-#include "../../headers/Iterators/GraphEdgeIterator.hpp"
+#include "../../headers/Iterators/EdgeIterator.hpp"
 #include "../../headers/Exceptions.hpp"
 
 
@@ -173,7 +173,7 @@ UniquePtr<Iterator<T>> DirectedGraph<T>::GetVertexIterator() const {
 /* Получение итератора по дугам */
 template <class T>
 UniquePtr<Iterator<Edge<T>>> DirectedGraph<T>::GetEdgeIterator() const {
-    return UniquePtr<Iterator<Edge<T>>>(new GraphEdgeIterator<T>(outgoing.GetIterator(), true));
+    return UniquePtr<Iterator<Edge<T>>>(new EdgeIterator<T>(*this, true));
 }
 
 #endif /* DIRECTED_GRAPH_TPP */

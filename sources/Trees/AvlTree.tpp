@@ -6,8 +6,11 @@
 
 
 #include "../../headers/Trees/AvlTree.hpp"
+
 #include "../../headers/Iterators/DFSTreeIterator.hpp"
 #include "../../headers/Iterators/BFSTreeIterator.hpp"
+#include "../../headers/Iterators/EdgeIterator.hpp"
+
 #include "../../headers/Exceptions.hpp"
 
 
@@ -311,5 +314,11 @@ UniquePtr<Iterator<T>> AvlTree<T>::GetIterator(TraversalOrder order) const {
     return UniquePtr<Iterator<T>>(new DFSTreeIterator<T>(root.get(), order));
 }
 
+
+/* Реализация методов общего интерфейса */
+template <class T>
+UniquePtr<Iterator<Edge<T>>> AvlTree<T>::GetEdgeIterator() const {
+    return UniquePtr<Iterator<Edge<T>>>(new EdgeIterator<T>(*this, true));
+}
 
 #endif /* AVL_TREE_TPP */

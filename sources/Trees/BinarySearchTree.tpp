@@ -4,8 +4,11 @@
 #include <utility>
 
 #include "../../headers/Trees/BinarySearchTree.hpp"
+
 #include "../../headers/Iterators/DFSTreeIterator.hpp"
 #include "../../headers/Iterators/BFSTreeIterator.hpp"
+#include "../../headers/Iterators/EdgeIterator.hpp"
+
 #include "../../headers/BaseSequences/DynamicArray.hpp"
 #include "../../headers/Exceptions.hpp"
 
@@ -228,5 +231,11 @@ UniquePtr<Iterator<T>> BinarySearchTree<T>::GetIterator(TraversalOrder order) co
     return UniquePtr<Iterator<T>>(new DFSTreeIterator<T>(root.get(), order));
 }
 
+
+/* Реализация методов общего интерфейса */
+template <class T>
+UniquePtr<Iterator<Edge<T>>> BinarySearchTree<T>::GetEdgeIterator() const {
+    return UniquePtr<Iterator<Edge<T>>>(new EdgeIterator<T>(*this, true));
+}
 
 #endif /* BINARY_SEARCH_TREE_TPP */
