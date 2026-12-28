@@ -1,7 +1,7 @@
 #ifndef LIST_ITERATOR_TPP
 #define LIST_ITERATOR_TPP
 
-#include "../../headers/Iterators/ListIterator.hpp"
+#include "../../../headers/Iterators/BaseIterators/ListIterator.hpp"
 
 template <class T>
 ListIterator<T>::ListIterator(const LinkedList<T>& source)

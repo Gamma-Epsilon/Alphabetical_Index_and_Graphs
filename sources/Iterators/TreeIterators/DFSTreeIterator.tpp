@@ -1,8 +1,8 @@
 #ifndef DFS_TREE_ITERATOR_TPP
 #define DFS_TREE_ITERATOR_TPP
 
-#include "../../headers/Iterators/DFSTreeIterator.hpp"
-#include "../../headers/Exceptions.hpp"
+#include "../../../headers/Iterators/TreeIterators/DFSTreeIterator.hpp"
+#include "../../../headers/Exceptions.hpp"
 
 
 /* Конструктор */

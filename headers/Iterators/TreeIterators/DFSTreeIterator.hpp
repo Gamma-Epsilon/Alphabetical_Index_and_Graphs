@@ -1,9 +1,9 @@
 #ifndef DFS_TREE_ITERATOR_HPP
 #define DFS_TREE_ITERATOR_HPP
 
-#include "Iterator.hpp"
-#include "../BaseSequences/DynamicArray.hpp"
-#include "../Trees/IBinaryTree.hpp"
+#include "../Iterator.hpp"
+#include "../../BaseSequences/DynamicArray.hpp"
+#include "../../Trees/IBinaryTree.hpp"
 
 
 /* DFS обход */
@@ -45,7 +45,7 @@ public:
 };
 
 
-#include "../../sources/Iterators/DFSTreeIterator.tpp"
+#include "../../../sources/Iterators/TreeIterators/DFSTreeIterator.tpp"
 
 
 #endif /* DFS_TREE_ITERATOR_HPP */

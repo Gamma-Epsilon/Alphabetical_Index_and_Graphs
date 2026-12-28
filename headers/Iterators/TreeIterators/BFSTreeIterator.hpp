@@ -1,9 +1,9 @@
 #ifndef BFS_TREE_ITERATOR_HPP
 #define BFS_TREE_ITERATOR_HPP
 
-#include "Iterator.hpp"
-#include "../BaseSequences/LinkedList.hpp"
-#include "../Trees/IBinaryTree.hpp"
+#include "../Iterator.hpp"
+#include "../../BaseSequences/LinkedList.hpp"
+#include "../../Trees/IBinaryTree.hpp"
 
 /* 
 В BFS первый узел очереди уже готов к выдаче. 
@@ -29,6 +29,6 @@ public:
 };
 
 
-#include "../../sources/Iterators/BFSTreeIterator.tpp"
+#include "../../../sources/Iterators/TreeIterators/BFSTreeIterator.tpp"
 
 #endif /* BFS_TREE_ITERATOR_HPP */

@@ -4,7 +4,7 @@
 #include "../../headers/Dictionary/TreeDictionary.hpp"
 #include "../../headers/Trees/IBinaryTree.hpp"
 #include "../../headers/Exceptions.hpp"
-#include "../../headers/Iterators/DictionaryKeyIterator.hpp"
+#include "../../headers/Iterators/DictIterators/DictionaryKeyIterator.hpp"
 
 /* Получение значения с возможностью изменения */
 template <class K, class V, class Tree>

@@ -2,7 +2,7 @@
 #define DYNAMIC_ARRAY_TPP
 
 #include "../../headers/BaseSequences/DynamicArray.hpp"
-#include "../../headers/Iterators/ArrayIterator.hpp"
+#include "../../headers/Iterators/BaseIterators/ArrayIterator.hpp"
 
 
 /* СОЗДАНИЕ ОБЪЕКТА */

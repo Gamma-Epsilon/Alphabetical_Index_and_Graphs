@@ -3,7 +3,7 @@
 
 #include "IDictionary.hpp"
 #include "../BaseSequences/LinkedList.hpp"
-#include "../Iterators/ListIterator.hpp"
+#include "../Iterators/BaseIterators/ListIterator.hpp"
 #include "../BaseSequences/DynamicArray.hpp"
 #include "../KeyValue.hpp"
 #include "../Exceptions.hpp"

@@ -5,9 +5,9 @@
 #include "BaseSequences/DynamicArray.hpp"
 #include "BaseSequences/LinkedList.hpp"
 
-#include "Iterators/ArrayIterator.hpp"
-#include "Iterators/ListIterator.hpp"
-#include "Iterators/HashIterator.hpp"
+#include "Iterators/BaseIterators/ArrayIterator.hpp"
+#include "Iterators/BaseIterators/ListIterator.hpp"
+#include "Iterators/DictIterators/HashIterator.hpp"
 
 #include "Pointers/UniquePtr.hpp"
 #include "Pointers/SharedPtr.hpp"

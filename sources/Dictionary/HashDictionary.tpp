@@ -5,8 +5,8 @@
 #include <cstddef>
 
 #include "../../headers/Dictionary/HashDictionary.hpp"
-#include "../../headers/Iterators/HashIterator.hpp"
-#include "../../headers/Iterators/DictionaryKeyIterator.hpp"
+#include "../../headers/Iterators/DictIterators/HashIterator.hpp"
+#include "../../headers/Iterators/DictIterators/DictionaryKeyIterator.hpp"
 
 static const int HASH_MULTIPLIER = 31; // Коэффициент хеширования
 

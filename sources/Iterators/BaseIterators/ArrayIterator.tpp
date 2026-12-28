@@ -1,8 +1,8 @@
 #ifndef ARRAY_ITERATOR_TPP
 #define ARRAY_ITERATOR_TPP
 
-#include "../../headers/Iterators/ArrayIterator.hpp"
-#include "../../headers/BaseSequences/DynamicArray.hpp"
+#include "../../../headers/Iterators/BaseIterators/ArrayIterator.hpp"
+#include "../../../headers/BaseSequences/DynamicArray.hpp"
 
 template <class T>
 ArrayIterator<T>::ArrayIterator(const DynamicArray<T>& source)

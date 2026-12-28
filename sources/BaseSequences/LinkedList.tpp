@@ -2,7 +2,7 @@
 #define LINKED_LIST_TPP
 
 #include "../../headers/BaseSequences/LinkedList.hpp"
-#include "../../headers/Iterators/ListIterator.hpp"
+#include "../../headers/Iterators/BaseIterators/ListIterator.hpp"
 
 #include <utility>
 

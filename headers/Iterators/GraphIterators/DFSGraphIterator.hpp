@@ -1,10 +1,10 @@
 #ifndef DFS_GRAPH_ITERATOR_HPP
 #define DFS_GRAPH_ITERATOR_HPP
 
-#include "Iterator.hpp"
-#include "../Graphs/IGraph.hpp"
-#include "../BaseSequences/DynamicArray.hpp"
-#include "../Trees/AvlTree.hpp"
+#include "../Iterator.hpp"
+#include "../../Graphs/IGraph.hpp"
+#include "../../BaseSequences/DynamicArray.hpp"
+#include "../../Trees/AvlTree.hpp"
 
 template <class T>
 class DFSGraphIterator : public Iterator<T> {
@@ -33,6 +33,6 @@ public:
     const T& Next() override;
 };
 
-#include "../../sources/Iterators/DFSGraphIterator.tpp"
+#include "../../../sources/Iterators/GraphIterators/DFSGraphIterator.tpp"
 
 #endif /* DFS_GRAPH_ITERATOR_HPP */

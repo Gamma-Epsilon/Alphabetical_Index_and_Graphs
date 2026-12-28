@@ -1,7 +1,7 @@
 #ifndef HASH_ITERATOR_TPP
 #define HASH_ITERATOR_TPP
 
-#include "../../headers/Iterators/HashIterator.hpp"
+#include "../../../headers/Iterators/DictIterators/HashIterator.hpp"
 
 template <class K, class V> 
 void HashIterator<K, V>::MoveToNonEmptyBucket() {

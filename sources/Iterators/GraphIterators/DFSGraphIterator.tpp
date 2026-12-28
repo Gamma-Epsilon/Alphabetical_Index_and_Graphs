@@ -1,8 +1,8 @@
 #ifndef DFS_GRAPH_ITERATOR_TPP
 #define DFS_GRAPH_ITERATOR_TPP
 
-#include "../../headers/Iterators/DFSGraphIterator.hpp"
-#include "../../headers/Exceptions.hpp"
+#include "../../../headers/Iterators/GraphIterators/DFSGraphIterator.hpp"
+#include "../../../headers/Exceptions.hpp"
 
 /* Конструктор */
 template <class T>

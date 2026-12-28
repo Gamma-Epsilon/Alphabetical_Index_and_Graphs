@@ -3,8 +3,8 @@
 #include "GraphAlgorithms/GraphConnectedComponents.hpp"
 #include "Graphs/GraphMapWhereReduce.hpp"
 #include <QPlainTextEdit>
-#include "Iterators/BFSGraphIterator.hpp"
-#include "Iterators/DFSGraphIterator.hpp"
+#include "Iterators/GraphIterators/BFSGraphIterator.hpp"
+#include "Iterators/GraphIterators/DFSGraphIterator.hpp"
 #include <QComboBox>
 #include <QHBoxLayout>
 #include <QHeaderView>

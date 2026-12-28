@@ -2,8 +2,8 @@
 #define GRAPH_CONNECTED_COMPONENTS_HPP
 
 #include "../Graphs/IUndirectedGraph.hpp"
-#include "../Iterators/DFSGraphIterator.hpp"
-#include "../Iterators/BFSGraphIterator.hpp"
+#include "../Iterators/GraphIterators/DFSGraphIterator.hpp"
+#include "../Iterators/GraphIterators/BFSGraphIterator.hpp"
 #include "../Trees/AvlTree.hpp"
 
 /* Поиск КС неориентированного графа */

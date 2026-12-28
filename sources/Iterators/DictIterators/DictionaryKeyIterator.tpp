@@ -3,7 +3,7 @@
 
 #include <utility>
 
-#include "../../headers/Iterators/DictionaryKeyIterator.hpp"
+#include "../../../headers/Iterators/DictIterators/DictionaryKeyIterator.hpp"
 
 /* Конструктор */
 template <class K, class V>

@@ -1,10 +1,10 @@
 #ifndef BFS_GRAPH_ITERATOR_HPP
 #define BFS_GRAPH_ITERATOR_HPP
 
-#include "Iterator.hpp"
-#include "../Graphs/IGraph.hpp"
-#include "../BaseSequences/LinkedList.hpp"
-#include "../Trees/AvlTree.hpp"
+#include "../Iterator.hpp"
+#include "../../Graphs/IGraph.hpp"
+#include "../../BaseSequences/LinkedList.hpp"
+#include "../../Trees/AvlTree.hpp"
 
 
 template <class T>
@@ -32,6 +32,6 @@ public:
 };
 
 
-#include "../../sources/Iterators/BFSGraphIterator.tpp"
+#include "../../../sources/Iterators/GraphIterators/BFSGraphIterator.tpp"
 
 #endif /* BFS_GRAPH_ITERATOR_HPP */

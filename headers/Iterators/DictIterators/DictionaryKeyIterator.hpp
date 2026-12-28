@@ -1,9 +1,9 @@
 #ifndef DICTIONARY_KEY_ITERATOR_HPP
 #define DICTIONARY_KEY_ITERATOR_HPP
 
-#include "Iterator.hpp"
-#include "../Pointers/UniquePtr.hpp"
-#include "../KeyValue.hpp"
+#include "../Iterator.hpp"
+#include "../../Pointers/UniquePtr.hpp"
+#include "../../KeyValue.hpp"
 
 template <class K, class V>
 class DictionaryKeyIterator : public Iterator<K> {
@@ -21,6 +21,6 @@ public:
 
 };
 
-#include "../../sources/Iterators/DictionaryKeyIterator.tpp"
+#include "../../../sources/Iterators/DictIterators/DictionaryKeyIterator.tpp"
 
 #endif /* DICTIONARY_KEY_ITERATOR_HPP */

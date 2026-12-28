@@ -7,8 +7,8 @@
 
 #include "../../headers/Trees/AvlTree.hpp"
 
-#include "../../headers/Iterators/DFSTreeIterator.hpp"
-#include "../../headers/Iterators/BFSTreeIterator.hpp"
+#include "../../headers/Iterators/TreeIterators/DFSTreeIterator.hpp"
+#include "../../headers/Iterators/TreeIterators/BFSTreeIterator.hpp"
 #include "../../headers/Iterators/EdgeIterator.hpp"
 
 #include "../../headers/Exceptions.hpp"

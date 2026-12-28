@@ -1,8 +1,8 @@
 #ifndef BFS_TREE_ITERATOR_TPP
 #define BFS_TREE_ITERATOR_TPP
 
-#include "../../headers/Iterators/BFSTreeIterator.hpp"
-#include "../../headers/Exceptions.hpp"
+#include "../../../headers/Iterators/TreeIterators/BFSTreeIterator.hpp"
+#include "../../../headers/Exceptions.hpp"
 
 
 /* Конструктор помещает корень непустого дерева в очередь */

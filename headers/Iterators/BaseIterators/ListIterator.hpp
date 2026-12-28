@@ -1,8 +1,8 @@
 #ifndef LIST_ITERATOR_HPP
 #define LIST_ITERATOR_HPP
 
-#include "Iterator.hpp"
-#include "../BaseSequences/LinkedList.hpp"
+#include "../Iterator.hpp"
+#include "../../BaseSequences/LinkedList.hpp"
 
 template <class T>
 class ListIterator : public Iterator<T> {
@@ -16,6 +16,6 @@ public:
     const T& Next() override;
 };
 
-#include "../../sources/Iterators/ListIterator.tpp"
+#include "../../../sources/Iterators/BaseIterators/ListIterator.tpp"
 
 #endif /* LIST_ITERATOR_HPP */

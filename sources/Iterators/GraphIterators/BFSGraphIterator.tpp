@@ -1,8 +1,8 @@
 #ifndef BFS_GRAPH_ITERATOR_TPP
 #define BFS_GRAPH_ITERATOR_TPP
 
-#include "../../headers/Iterators/BFSGraphIterator.hpp"
-#include "../../headers/Exceptions.hpp"
+#include "../../../headers/Iterators/GraphIterators/BFSGraphIterator.hpp"
+#include "../../../headers/Exceptions.hpp"
 
 /* Конструктор */
 template <class T>

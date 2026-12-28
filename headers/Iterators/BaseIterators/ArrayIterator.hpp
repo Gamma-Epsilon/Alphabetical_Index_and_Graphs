@@ -1,7 +1,7 @@
 #ifndef ARRAY_ITERATOR_HPP
 #define ARRAY_ITERATOR_HPP
 
-#include "Iterator.hpp"
+#include "../Iterator.hpp"
 
 template <class T>
 class DynamicArray;
@@ -19,6 +19,6 @@ public:
     const T& Next() override;
 };
 
-#include "../../sources/Iterators/ArrayIterator.tpp"
+#include "../../../sources/Iterators/BaseIterators/ArrayIterator.tpp"
 
 #endif /* ARRAY_ITERATOR_HPP */

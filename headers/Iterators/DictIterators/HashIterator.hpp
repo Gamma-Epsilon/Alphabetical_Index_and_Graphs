@@ -1,10 +1,10 @@
 #ifndef HASH_ITERATOR_HPP
 #define HASH_ITERATOR_HPP
 
-#include "Iterator.hpp"
-#include "../KeyValue.hpp"
-#include "../BaseSequences/DynamicArray.hpp"
-#include "../BaseSequences/LinkedList.hpp"
+#include "../Iterator.hpp"
+#include "../../KeyValue.hpp"
+#include "../../BaseSequences/DynamicArray.hpp"
+#include "../../BaseSequences/LinkedList.hpp"
 
 template <class K, class V> 
 class HashIterator : public Iterator<KeyValue<K, V>> {
@@ -22,6 +22,6 @@ public:
 
 };
 
-#include "../../sources/Iterators/HashIterator.tpp"
+#include "../../../sources/Iterators/DictIterators/HashIterator.tpp"
 
 #endif /* HASH_ITERATOR_HPP */
